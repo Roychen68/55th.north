@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>臺灣人工智慧公會管理系統</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+    <header>
+        <nav class="d-flex w-75 mx-auto nav-bar">
+            <div class="col-4">
+                <h1 class="text-center">LOGO</h1>
+            </div>
+            <div class="col-8">
+                <h2 class="text-center">臺灣人工智慧公會管理系統</h2>
+            </div>
+        </nav>
+        <div class="links">
+            <a href="index.html" class="btn btn-outline-dark">首頁</a>
+            <a href="03/index.html" class="btn btn-outline-dark">展示 A</a>
+            <a href="04/index.html" class="btn btn-outline-dark">展示 B</a>
+            <a href="gtin.html" class="btn btn-outline-dark">GTIN 批次驗證</a>
+            <a href="search.html" class="btn btn-outline-dark">產品查詢</a>
+            <a href="admin.html" class="btn btn-outline-dark active">管理</a>
+        </div>
+        <br>
+        <div class="links mt-3" v-if="login == 'true'">
+            <a href="member.html" class="btn btn-outline-dark">會員管理</a>
+            <a href="product.html" class="btn btn-outline-dark active">產品管理</a>
+            <a href="relation.html" class="btn btn-outline-dark">會員產品關聯</a>
+        </div>
+    </header>
+    <div class="card w-75 mx-auto mt-4 card-body">
+        <h2 class="text-center">會員管理</h2>
+        <div class="d-flex mx-auto gap-2">
+            <button class="btn btn-outline-primary" @click="add()">創建產品</button>
+            <a href="product.html" class="btn btn-outline-dark active">列出所有產品</a>
+        </div>
+        <div class="w-75 mx-auto">
+            <div class="d-flex flex-wrap">
+                <div class="card m-3" style="width: 45%" v-for="(result,i) in results">
+                    <img :src="result.file" :alt="nameCh" class="card-img-top">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <strong>產品中文名稱:</strong>{{ result.nameCh }}</h5>
+                        <h5 class="card-title">
+                            <strong>產品英文名稱:</strong>{{ result.nameEn }}</h5>
+                        <p class="card-title">
+                            <strong>GTIN (Global Trade Item Number) GTIN（全球貿易項目編號）:</strong><br>
+                            {{ result.gtin }}
+                        </p>
+                        <p class="card-title">
+                            <strong>產品中文名稱:</strong><br>{{ result.describeCh }}</p>
+                        <p class="card-title">
+                            <strong>產品英文名稱:</strong><br>{{ result.describeEn }}</p>
+                        <p class="card-title"><strong>產品顯示屬性: </strong>{{ result.status }}</p>
+                        <button class="btn btn-outline-warning" @click="edit(i)">編輯</button>
+                        <button class="btn btn-outline-danger mx-3" @click="del(i)">刪除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <form class="modal-content" @submit.prevent="submit">
+                <div class="modal-header">
+                    <h3 class="text-center">創建產品</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nameCh">產品中文名稱</label>
+                        <input required type="text" name="nameCh" id="nameCh" v-model="form.nameCh"
+                               class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="nameEn">產品英文名稱</label>
+                        <input required type="text" name="nameEn" id="nameEn" v-model="form.nameEn"
+                               class="form-control">
+                    </div>
+                    <div class="mb-3" v-if="mode == 'add'">
+                        <label for="gtin">GTIN (Global Trade Item Number) GTIN（全球貿易項目編號）</label>
+                        <input required type="text" name="gtin" id="gtin" v-model="form.gtin" class="form-control"
+                               pattern="\d{13}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="describeCh">產品中文描述</label>
+                        <textarea required type="text" name="describeCh" id="describeCh" v-model="form.describeCh"
+                                  class="form-control"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="describeEn">產品英文描述</label>
+                        <textarea required type="text" name="describeEn" id="describeEn" v-model="form.describeEn"
+                                  class="form-control"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="file">產品圖片</label>
+                        <input required type="file" name="file" id="file" v-model="form.file"
+                               class="form-control">
+                        <img :src="form.file" alt="">
+                    </div>
+                    <input type="radio" name="visibility" id="show" value="顯示" class="btn-check" @change="get()"
+                           v-model="form.visibility">
+                    <label for="show" class="btn btn-outline-secondary">顯示</label>
+                    <input type="radio" name="visibility" id="hide" value="隱藏" class="btn-check" @change="get()"
+                           v-model="form.visibility">
+                    <label for="hide" class="btn btn-outline-secondary mx-3">隱藏</label>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-primary">新增</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="$('div.modal').modal('hide')">
+                        關閉
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+<script src="jqueryv3.7.1.js"></script>
+<script src="bootstrap.bundle.min.js"></script>
+<script src="vue.3.5.13.js"></script>
+<script>
+    const {createApp} = Vue
+    createApp({
+        data() {
+            return {
+                page: 1,
+                pages: 0,
+                login: localStorage.getItem("login"),
+                form: {
+                    nameCh: "",
+                    nameEn: "",
+                    gtin: "",
+                    describeCh: "",
+                    describeEn: "",
+                    file: "",
+                    visibility: "顯示",
+                },
+                results: [],
+                mode: "add",
+                searchLayouts: [],
+            }
+        },
+        methods: {
+            add() {
+                this.mode = "add"
+                $("div.modal").modal("show")
+            },
+            edit(i) {
+                this.form = this.results[i]
+                this.mode = "edit"
+                $("div.modal").modal("show")
+            },
+            del(i) {
+                this.mode = "del"
+                this.form = this.results[i]
+                this.submit()
+            },
+            get() {
+                $.post("api/get.php", {action: "product"}, (res) => {
+                    this.results = JSON.parse(res)
+                    this.pages = Math.floor(this.results / 4)
+                })
+            },
+            submit() {
+                if (this.mode == 'add') {
+                    const formData = new FormData($("form.modal-content")[0])
+                    formData.append("action", "product")
+                    $.ajax({
+                        url: "api/add.php",
+                        method: "POST",
+                        data: formData,
+                        contentType: false,
+                        processData: false,
+                    })
+                    this.get()
+                    $("div.modal").modal("hide")
+                } else if (this.mode == 'edit') {
+                    if (confirm("確認刪除?")) {
+                        let layout = this.searchLayouts.filter(s => s.checked)
+                        console.log(layout)
+                        $.post("api/del.php", {action: "product", product: this.form}, (res) => {
+                            $("div.modal").modal("hide")
+                            this.get()
+                        })
+                    }
+                }
+            }
+        },
+        mounted() {
+            this.get()
+        }
+    }).mount("#app")
+</script>

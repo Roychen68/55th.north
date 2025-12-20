@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Showcase A</title>
+    <style>
+        div.card{
+            width: 400px;
+            height: 400px;
+            margin: 100px auto 0 auto;
+            border: 1px solid #cccccc;
+            display: flex;
+            position: relative;
+            padding: 60px;
+            gap: 100px;
+        }
+        span.chart{
+            position: absolute;
+            width: 80px;
+            height: 0%;
+            display: block;
+            transition: .5s;
+            transform-origin: bottom;
+            bottom: 0;
+        }
+        div.chart{
+            position: relative;
+            width: 100px;
+            text-align: center;
+            height: 100%;
+            display: block;
+            transition: .5s;
+            transform-origin: bottom;
+        }
+        span#chart1{
+            transition-delay: 0s;
+            background: #FE5C5D;
+        }
+        span#chart2{
+            transition-delay: .5s;
+            background: #82FF5A;
+        }
+        span#chart3{
+            transition-delay: 1s;
+            background: #7690FE;
+        }
+        div.card:hover span#chart1{
+            height: 90%;
+        }
+        div.card:hover span#chart2{
+            height: 30%;
+        }
+        div.card:hover span#chart3{
+            height: 50%;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="chart">
+        <span class="chart" id="chart1"></span>
+    </div>
+    <div class="chart">
+        <span class="chart" id="chart2"></span>
+    </div>
+    <div class="chart">
+        <span class="chart" id="chart3"></span>
+    </div>
+</div>
+</body>
+</html>

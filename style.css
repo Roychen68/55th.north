@@ -1,0 +1,33 @@
+header{
+    width: 100%;
+    text-align: center;
+    nav.nav-bar{
+        height: 100px;
+        h1,h2{
+            line-height: 100px;
+        }
+    }
+    div.links{
+        line-height: 50px;
+        display: inline-flex;
+        gap: 1rem;
+        text-align: center !important;
+    }
+}
+div.captcha{
+    margin: auto;
+    border: 1px solid #cccccc;
+    width: 275px;
+    height: 275px;
+    display: flex;
+    flex-wrap: wrap;
+    span{
+        align-content: center;
+        line-height: 80px;
+        font-size: 25px;
+        margin: 5px;
+        width: 80px;
+        height: 80px;
+        display: inline-block;
+    }
+}

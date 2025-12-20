@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>臺灣人工智慧公會管理系統</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+    <header>
+        <nav class="d-flex w-75 mx-auto nav-bar">
+            <div class="col-4">
+                <h1 class="text-center">LOGO</h1>
+            </div>
+            <div class="col-8">
+                <h2 class="text-center">臺灣人工智慧公會管理系統</h2>
+            </div>
+        </nav>
+        <div class="links">
+            <a href="index.html" class="btn btn-outline-dark">首頁</a>
+            <a href="03/index.html" class="btn btn-outline-dark">展示 A</a>
+            <a href="04/index.html" class="btn btn-outline-dark">展示 B</a>
+            <a href="gtin.html" class="btn btn-outline-dark">GTIN 批次驗證</a>
+            <a href="search.html" class="btn btn-outline-dark">產品查詢</a>
+            <a href="admin.html" class="btn btn-outline-dark active">管理</a>
+        </div>
+        <br>
+        <div class="links mt-3" v-if="login == 'true'">
+            <a href="member.html" class="btn btn-outline-dark">會員管理</a>
+            <a href="product.html" class="btn btn-outline-dark">產品管理</a>
+            <a href="relation.html" class="btn btn-outline-dark">會員產品關聯</a>
+        </div>
+    </header>
+    <form class="card w-75 mx-auto mt-4 card-body" @submit.prevent="submit()">
+        <div class="mb-3 p-2">
+            <label for="username">帳號</label>
+            <input type="text" class="form-control" id="username" v-model="form.username">
+        </div>
+        <div class="mb-3 p-2">
+            <label for="password">密碼</label>
+            <input type="text" class="form-control" id="password" v-model="form.password">
+        </div>
+        <div class="captcha">
+                <span class="btn btn-outline-dark" v-for="captcha in captchas" onclick="$(this).addClass('active')"
+                      ondblclick="$(this).removeClass('active')">{{ captcha }}</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary">登入</button>
+            <button class="btn btn-outline-info" type="button" @click="veri()">更新驗證碼</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
+<script src="jqueryv3.7.1.js"></script>
+<script src="bootstrap.bundle.min.js"></script>
+<script src="vue.3.5.13.js"></script>
+<script>
+    const {createApp} = Vue
+    createApp({
+        data() {
+            return {
+                login: localStorage.getItem("login"),
+                captchas: [0, 3, 4, 2, 1, 8, 8, 8, 9],
+                form: {
+                    username: "",
+                    password: "",
+                }
+            }
+        },
+        methods: {
+            veri() {
+                this.captchas = this.captchas.sort(() => Math.random() - 0.5)
+                $("div.captcha span").removeClass('active')
+            },
+            submit() {
+                let captchas = $("div.captcha span.active").text()
+                console.log(captchas)
+                if (captchas == 888) {
+                    if (this.form.username == "admin" && this.form.password == "1234") {
+                        localStorage.setItem("login", true)
+                        alert("登入成功")
+                    } else {
+                        alert("帳號密碼錯誤")
+                    }
+                } else {
+                    alert("🖥️🦐不是哥們你連驗證碼都不會填嗎?")
+                }
+            }
+        },
+        mounted() {
+            if (this.login == "true") {
+                location.href = "member.html"
+            }
+            this.veri()
+        }
+    }).mount("#app")
+</script>

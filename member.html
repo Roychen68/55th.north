@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>臺灣人工智慧公會管理系統</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+    <header>
+        <nav class="d-flex w-75 mx-auto nav-bar">
+            <div class="col-4">
+                <h1 class="text-center">LOGO</h1>
+            </div>
+            <div class="col-8">
+                <h2 class="text-center">臺灣人工智慧公會管理系統</h2>
+            </div>
+        </nav>
+        <div class="links">
+            <a href="index.html" class="btn btn-outline-dark">首頁</a>
+            <a href="03/index.html" class="btn btn-outline-dark">展示 A</a>
+            <a href="04/index.html" class="btn btn-outline-dark">展示 B</a>
+            <a href="gtin.html" class="btn btn-outline-dark">GTIN 批次驗證</a>
+            <a href="search.html" class="btn btn-outline-dark">產品查詢</a>
+            <a href="admin.html" class="btn btn-outline-dark active">管理</a>
+        </div>
+        <br>
+        <div class="links mt-3" v-if="login == 'true'">
+            <a href="member.html" class="btn btn-outline-dark active">會員管理</a>
+            <a href="product.html" class="btn btn-outline-dark">產品管理</a>
+            <a href="relation.html" class="btn btn-outline-dark">會員產品關聯</a>
+        </div>
+    </header>
+    <div class="card w-75 mx-auto mt-4 card-body">
+        <h2 class="text-center">會員管理</h2>
+        <div class="d-flex mx-auto gap-2">
+            <button class="btn btn-outline-dark" @click="add()">新增會員</button>
+            <button class="btn btn-outline-dark" @click="filter = ''; get()"
+                    :class="filter == '' ? 'active' : ''">列出會員
+            </button>
+            <button class="btn btn-outline-dark" @click="filter = '停用'; get()"
+                    :class="filter == '停用' ? 'active' : ''">列出停用會員
+            </button>
+            <button class="btn btn-outline-dark" @click="search()">刪除會員</button>
+            <button class="btn btn-outline-danger" @click="del()">刪除會員</button>
+        </div>
+        <div class="d-flex mx-auto gap-2 mt-3 mb-3">
+            <input type="radio" name="sort" id="ASC" value="ASC" class="btn-check" @change="get()" v-model="sort">
+            <label for="ASC" class="btn btn-outline-secondary">升冪</label>
+            <input type="radio" name="sort" id="DESC" value="DESC" class="btn-check" @change="get()" v-model="sort">
+            <label for="DESC" class="btn btn-outline-secondary">降冪</label>
+            <button class="btn btn-outline-success" @click="changeStatus('正常');">啟用會員</button>
+            <button class="btn btn-outline-danger" @click="changeStatus('停用');">停用會員</button>
+        </div>
+        <table class="table">
+            <tr>
+                <th>#</th>
+                <th>公司編號(4 位數字)</th>
+                <th>公司名稱</th>
+                <th>公司電話號碼</th>
+                <th>公司電子郵件地址</th>
+                <th>擁有者姓名</th>
+                <th>狀態</th>
+            </tr>
+            <tr v-for="result in results">
+                <td><input type="checkbox" v-model="result.checked"></td>
+                <td>{{ result.serial }}</td>
+                <td>{{ result.company }}</td>
+                <td>{{ result.phone }}</td>
+                <td>{{ result.mail }}</td>
+                <td>{{ result.name }}</td>
+                <td>{{ result.status }}</td>
+            </tr>
+        </table>
+    </div>
+    <div class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <form class="modal-content" @submit.prevent="submit" v-if="mode=='add'">
+                <div class="modal-header">
+                    <h3 class="text-center">新增會員</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="serial">公司編號(4 位數字)</label>
+                        <input required type="text" name="serial" id="serial" v-model="form.serial" class="form-control"
+                               pattern="\d{4}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="company">公司名稱</label>
+                        <input required type="text" name="company" id="company" v-model="form.company"
+                               class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone">公司電話號碼</label>
+                        <input required type="text" name="phone" id="phone" v-model="form.phone" class="form-control" pattern="^[0-9]+$">
+                    </div>
+                    <div class="mb-3">
+                        <label for="mail">公司電子郵件地址</label>
+                        <input required type="email" name="mail" id="mail" v-model="form.mail" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="name">擁有者姓名</label>
+                        <input required type="text" name="name" id="name" v-model="form.name" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-primary">新增</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="$('div.modal').modal('hide')">
+                        關閉
+                    </button>
+                </div>
+            </form>
+            <form class="modal-content" @submit.prevent="submit" v-if="mode=='del'">
+                <div class="modal-header">
+                    <h3 class="text-center">刪除會員</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="search">查詢</label>
+                        <input type="text" name="search" id="search" v-model="form.search" class="form-control"
+                               @input="search()">
+                    </div>
+                    <table class="table">
+                        <tr>
+                            <th>#</th>
+                            <th>公司編號(4 位數字)</th>
+                            <th>公司名稱</th>
+                            <th>公司電話號碼</th>
+                            <th>公司電子郵件地址</th>
+                            <th>擁有者姓名</th>
+                            <th>狀態</th>
+                        </tr>
+                        <tr v-for="layout in searchLayouts">
+                            <td><input type="checkbox" v-model="layout.checked"></td>
+                            <td>{{ layout.serial }}</td>
+                            <td>{{ layout.company }}</td>
+                            <td>{{ layout.phone }}</td>
+                            <td>{{ layout.mail }}</td>
+                            <td>{{ layout.name }}</td>
+                            <td>{{ layout.status }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-danger">確認刪除</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="$('div.modal').modal('hide')">
+                        關閉
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+<script src="jqueryv3.7.1.js"></script>
+<script src="bootstrap.bundle.min.js"></script>
+<script src="vue.3.5.13.js"></script>
+<script>
+    const {createApp} = Vue
+    createApp({
+        data() {
+            return {
+                filter: "",
+                login: localStorage.getItem("login"),
+                form: {
+                    serial: "",
+                    company: "",
+                    phone: "",
+                    mail: "",
+                    name: "",
+                    search: "",
+                },
+                sort: "ASC",
+                results: [],
+                mode: "add",
+                searchLayouts: [],
+            }
+        },
+        methods: {
+            add() {
+                this.mode = "add"
+                $("div.modal").modal("show")
+            },
+            search() {
+                this.mode = "del"
+                $("div.modal").modal("show")
+            },
+            get() {
+                $.post("api/get.php", {action: "member", sort: this.sort}, (res) => {
+                    let response = JSON.parse(res)
+                    console.log(response)
+                    if (this.filter !== "") {
+                        response = response.filter(s => s.status == this.filter)
+                    }
+                    this.results = response.map((s) => {
+                        return {
+                            checked: false,
+                            id: s.id,
+                            serial: s.serial,
+                            company: s.company,
+                            phone: s.phone,
+                            mail: s.mail,
+                            name: s.name,
+                            status: s.status,
+                        }
+                    })
+                })
+            },
+            changeStatus(status) {
+                let layout = this.results.filter(s => s.checked)
+                console.log(layout)
+                $.post("api/edit.php", {action: "member", status: status, members: layout}, (res) => {
+                    this.get()
+                })
+            },
+            search() {
+                $.post("api/get.php", {action: "memberDelete", value: this.form.search}, (res) => {
+                    let response = JSON.parse(res)
+                    this.searchLayouts = response.map((s) => {
+                        return {
+                            checked: false,
+                            id: s.id,
+                            serial: s.serial,
+                            company: s.company,
+                            phone: s.phone,
+                            mail: s.mail,
+                            name: s.name,
+                            status: s.status,
+                        }
+                    })
+                    console.log(this.searchLayouts)
+                })
+            },
+            del() {
+                this.mode = "del"
+                this.searchLayouts = this.results
+                this.submit()
+            },
+            submit() {
+                if (this.mode == 'add') {
+                    $.post('api/add.php', {action: 'member', form: this.form}, (res) => {
+                        alert(res)
+                        $("div.modal").modal("hide")
+                        this.get()
+                    })
+                } else if (this.mode == 'del') {
+                    if (confirm("確認刪除?")) {
+                        let layout = this.searchLayouts.filter(s => s.checked)
+                        console.log(layout)
+                        $.post("api/del.php", {action: "member", members: layout}, (res) => {
+                            this.get()
+                            $("div.modal").modal("hide")
+                        })
+                    }
+                }
+            }
+        },
+        mounted() {
+            this.get()
+        }
+    }).mount("#app")
+</script>
